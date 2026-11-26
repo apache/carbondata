@@ -5,10 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "apache-carbondata-agent"
 version = "1.0.0"
-description = "Self-contained .AI_carbon archives for Agent-generated files and reusable context"
+description = "Official AWR native core with CarbonData metadata snapshots"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
+dependencies = ["originoneai-awr==0.8.1"]
+
+[project.optional-dependencies]
+carbondata = ["pyjnius>=1.6"]
+
+[project.scripts]
+carbon-agent = "Agent_module.runtime:main"
+carbon-agent-mcp = "Agent_module.runtime:mcp_main"
 
 [tool.setuptools]
 packages = ["Agent_module", "Agent_module.ai_carbon"]

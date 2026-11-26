@@ -1,192 +1,179 @@
-# AI_carbon
+# Agent_module: AWR + CarbonData
 
-`AI_carbon` is an Agent-oriented archive module for generated files and reusable context. It stores Agent-generated files, generation context, conversation history, and later revisions in a single `.AI_carbon` file.
+## Core implementation: official AWR
 
-The main goal is to let an Agent optimize an existing file using its previous context instead of rebuilding the understanding from scratch.
-
-## Features
-
-- Uses `.AI_carbon` as a unified project archive format
-- Stores multiple generated files and their directory structure
-- Stores an independent context for each generated file
-- Stores system, user, assistant, and tool messages
-- Tracks file revisions and preserves historical context
-- Provides an optimization API that supplies historical information to an Agent
-- Provides a local Web management page for browsing files, context, conversations, and content
-- Provides command-line commands for creating, inspecting, and serving archives
-
-## Installation
-
-Run this command from the repository root:
+The core engine is [AWR](https://github.com/originoneai/awr), installed as the
+**required**, pinned dependency `originoneai-awr==0.8.1`. That upstream package
+contains the native Rust `awr` and `awr-mcp` binaries. Agent_module uses those
+unmodified binaries for source management, goals, tasks, dependencies, sessions,
+claims, context compilation, checkpoints, evidence and events. It does not
+implement a second metadata engine or fall back to an arbitrary `awr` on PATH.
 
 ```bash
-python -m pip install -e Agent_module
+# From the repository root; also installs the official AWR runtime.
+python3 -m pip install -e Agent_module
+python3 -m Agent_module --version
+python3 -m Agent_module --help
 ```
 
-The module requires Python 3.10 or newer and uses only the Python standard library.
+The Python launcher requires Python 3.10+. Native platform availability follows
+the [AWR installation guide](https://github.com/originoneai/awr#quickstart).
+Unsupported platforms need a compatible upstream build; there is no Python-only
+replacement. The source is consumed through the official binary distribution,
+not copied into this repository. Upgrades require explicitly updating the pin,
+reviewing the schema adapter, and rerunning native integration tests.
 
-## Enable Codex Synchronization
+`runtime.py` locates the native payload inside the pinned distribution and
+checks its version. On POSIX it replaces the launcher process, preserving native
+signals, exit status and MCP framing; on Windows it waits for the native child.
 
-The repository includes the `ai-carbon-sync` Codex skill. The skill keeps generated files, Agent conversations, and file-level context synchronized with an `.AI_carbon` archive during a development session.
+### Native command line and MCP
 
-Activate it in the first Codex request of a session:
+The default module entry point accepts the full AWR command set and arguments:
 
-```text
-$ai-carbon-sync Use .AI_carbon/project.AI_carbon for this development session.
+```bash
+python3 -m Agent_module --project /path/to/project init --goal "Deliver the project"
+# Review the native init preview before accepting it.
+python3 -m Agent_module --project /path/to/project init --goal "Deliver the project" --accept
+python3 -m Agent_module --project /path/to/project status
+python3 -m Agent_module --project /path/to/project session --help
+python3 -m Agent_module --project /path/to/project context --help
 ```
 
-If no archive is specified, the skill uses `.AI_carbon/<workspace-name>.AI_carbon` as the default location. The project-level `AGENTS.md` also instructs Codex to use this workflow when working in this module.
+The installed `carbon-agent` command is the same entry point. The native `awr`
+and `awr-mcp` commands are also installed by the required dependency.
+`Agent_module.ai_carbon` remains a Python compatibility namespace; its module
+entry point now forwards native commands too.
 
-## Quick Start
+Use `carbon-agent-mcp --project /absolute/project` to start the official MCP
+server. Example host configuration (the executable must be on the host's PATH):
+
+```json
+{
+  "mcpServers": {
+    "carbon-agent": {
+      "command": "carbon-agent-mcp",
+      "args": ["--project", "/absolute/project"]
+    }
+  }
+}
+```
+
+Python callers can use the same core with structured JSON results:
 
 ```python
-from Agent_module.ai_carbon import AI_carbon
+from Agent_module import AWRMetadata, AWRRuntime
 
-project = AI_carbon.create("demo.AI_carbon", "Demo Project")
+metadata = AWRMetadata("/absolute/project")
+status = metadata.run("status")
+native_binary = AWRRuntime().executable()
+```
 
-artifact = project.add_text(
-    "This is the first draft.",
-    "output/result.txt",
-    context={
-        "goal": "Generate a concise result summary",
-        "decisions": ["Use clear language", "Keep it under 100 words"],
-        "constraints": ["Do not change the conclusion"],
-        "acceptance_criteria": ["Clear content", "Correct format"],
-    },
-    conversation=[
-        {"role": "user", "content": "Generate a result summary."},
-        {"role": "assistant", "content": "Generated output/result.txt."},
-    ],
+The adapter invokes the pinned native binary with `--project <project> --json`.
+AWR owns all domain writes and validates revisions, claims and transactions.
+Commands are not automatically retried; a timeout may follow a committed write.
+An explicit `AWRMetadata(..., executable=...)` override is available for tests
+or separately reviewed custom builds. It bypasses the packaged runtime lookup.
+
+### CarbonData extension boundary
+
+The only added command namespace is `carbondata`. Its arguments follow that
+prefix, leaving AWR's own argument parser and commands intact:
+
+```bash
+python3 -m Agent_module carbondata --project /path/to/project inspect
+```
+
+CarbonData stores immutable historical snapshots. AWR retains its SQLite
+transaction database; a runtime write and a later export are separate operations.
+The previous ZIP implementation and Web viewer have been removed. Existing
+historical development archives are not runtime dependencies.
+
+### Store all recorded AWR metadata in CarbonData
+
+Requirements: a compatible Java runtime, `pyjnius`, and the assembled CarbonData
+SDK JAR. The SDK build is documented in
+[CarbonData SDK guide](../docs/sdk-guide.md). From the repository root, the
+assembled SDK is normally `sdk/sdk/target/carbondata-sdk.jar`.
+
+```bash
+python3 -m pip install -e "Agent_module[carbondata]"
+python3 -m Agent_module carbondata --project /path/to/project export \
+  /path/to/carbon-history --sdk-jar /path/to/carbondata-sdk.jar
+```
+
+Or use the API:
+
+```python
+from Agent_module import AWRMetadata
+from Agent_module import CarbonDataStore
+
+metadata = AWRMetadata("/path/to/project")
+directory = metadata.export_carbondata(
+    "/path/to/carbon-history", sdk_jar="/path/to/carbondata-sdk.jar"
 )
-
-project.close()
-```
-
-Open an existing archive:
-
-```python
-from Agent_module.ai_carbon import AI_carbon
-
-project = AI_carbon.open("demo.AI_carbon")
-
-for file in project.list_files():
-    print(file.path, file.revision)
-    print(project.get_context(file))
-    print(project.get_conversation(file))
-```
-
-## Optimizing with Historical Context
-
-`optimize()` passes an `OptimizationContext` object to the Agent callback. It contains:
-
-- `content`: the current file content
-- `context`: the current file context
-- `conversation`: the historical Agent conversation
-- `revisions`: context snapshots from all previous revisions
-- `artifact`: file path, revision, size, SHA-256 checksum, and other metadata
-
-```python
-def agent(previous, instruction):
-    old_text = previous.content.decode("utf-8")
-    old_context = previous.context
-
-    # Connect your actual Agent or model API here.
-    return (
-        f"Goal: {old_context['goal']}\n\n"
-        f"{old_text}\n\n"
-        f"Optimization request: {instruction}"
-    )
-
-
-project.optimize(
-    artifact,
-    "Improve clarity while preserving the existing constraints.",
-    agent,
-    context={"last_optimizer": "writing-agent"},
+store = CarbonDataStore(
+    "/path/to/carbon-history", sdk_jar="/path/to/carbondata-sdk.jar"
 )
+sessions = store.read_table(directory.name, "sessions")
 ```
 
-Optimization does not overwrite historical context. It creates a new revision, such as `v002.json`.
-
-## `.AI_carbon` Archive Structure
-
-`.AI_carbon` is a ZIP container and can be inspected with standard archive tools:
+Each export gets a new snapshot ID and contains:
 
 ```text
-manifest.json
-generated/
-  output/result.txt
-contexts/
-  <artifact-id>/
-    v001.json
-    v002.json
-conversations/
-  <artifact-id>.jsonl
+<snapshot-id>/
+  manifest.json      # source schema, table columns/counts, file checksums
+  data/
+    *.carbondata    # actual CarbonData SDK output
+    *.carbonindex
 ```
 
-`manifest.json` records the project name, generated file paths, revision numbers, file sizes, SHA-256 checksums, and context paths.
+The SQLite backup API captures committed WAL data consistently. Export runs
+against a private backup rather than holding the live database open throughout
+CarbonData encoding. All user tables are included, including empty tables in
+the manifest and derived search tables. The inspected AWR schema 14 contains
+56 tables. Schema versions 1–14 and AWR's application identifier are checked;
+future versions require reviewing the adapter's compatibility first.
 
-## Web Management Page
+The CarbonData schema uses `table_name STRING`, `row_number LONG`, and
+`payload_json VARCHAR`. The payload stores the original row values in manifest
+column order. BLOBs use tagged base64, non-finite REALs use tagged strings, and
+NULLs remain JSON null. VARCHAR supports long checkpoints and context payloads.
+Payload fields are not individually typed CarbonData columns; domain-specific
+analytical projections can be added separately. `read_table()` currently scans
+the snapshot and materializes one table in memory.
 
-Start the local management page without specifying an archive:
+Files are published only after SDK close succeeds, all source rows are consumed,
+and output checksums are recorded. Failed exports remove staging directories.
+Readers verify checksums. No JSON/ZIP fallback masquerades as CarbonData when
+the SDK is absent. Configure the JAR before starting another JVM in the same
+Python process.
+
+Scope is all data **already recorded in the selected project's `.awr/state.db`**.
+Host-private conversations, referenced artifact bodies, Markdown/YAML source
+files, other projects, per-user Hub state, and remote Team/PostgreSQL state are
+not captured. AWR does not reconstruct conversations it never received. This
+integration does not yet migrate historical archive contexts/conversations into AWR,
+replace SQLite, or restore CarbonData snapshots into a running AWR project.
+Treat snapshots with the same access controls as the original project state.
+
+### Validate the integration
+
+From the repository root:
 
 ```bash
-python -m Agent_module.ai_carbon web
+python3 -m pytest Agent_module/tests -q
+CARBONDATA_SDK_JAR=/path/to/carbondata-sdk.jar \
+  python3 -m pytest Agent_module/tests/test_awr.py -q
 ```
 
-The browser opens a file picker. Select an existing `.AI_carbon` file from your computer, or drag and drop the file onto the drop zone.
-
-You can still open an archive directly:
-
-```bash
-python -m Agent_module.ai_carbon create .AI_carbon/demo.AI_carbon --name "Demo Project"
-python -m Agent_module.ai_carbon web .AI_carbon/demo.AI_carbon
-```
-
-Open the following address in a browser:
-
-```text
-http://127.0.0.1:8765/
-```
-
-Specify a different host or port if needed:
-
-```bash
-python -m Agent_module.ai_carbon web demo.AI_carbon --host 0.0.0.0 --port 9000
-```
-
-The page displays:
-
-- All generated files in the project
-- File revision, size, update time, and SHA-256 checksum
-- Current file content
-- The context associated with each file
-- The Agent conversation history
-
-## Command Line
-
-Create an archive:
-
-```bash
-python -m Agent_module.ai_carbon create demo.AI_carbon --name "Demo Project"
-```
-
-List the files in an archive:
-
-```bash
-python -m Agent_module.ai_carbon show demo.AI_carbon
-```
-
-Start the Web management page:
-
-```bash
-python -m Agent_module.ai_carbon web demo.AI_carbon
-```
-
-## Development and Testing
-
-Run the tests from the repository root:
-
-```bash
-python -m pytest Agent_module/tests/test_ai_carbon.py -q
-```
+The normal suite checks synthetic SQLite/WAL fidelity, delegation, failure
+cleanup and integrity checks with an explicitly fake test codec. The opt-in
+SDK test verifies real CarbonData write/read, including a long Unicode payload
+and binary data; it is skipped without `CARBONDATA_SDK_JAR`. Native tests execute the required official runtime: reviewed initialization,
+ready queue, session claim, context compilation, checkpoint, session end, and
+MCP initialize/tools discovery. They use temporary project and Hub directories
+and disable local web startup. Tests require installing the module with its
+dependencies first. The pinned binary identifies itself as AWR 0.8.1
+(build `57991149`); schema compatibility was also reviewed against upstream
+source commit `6fb6055a76e57e7ad89c367c82887740aa2da16e`.

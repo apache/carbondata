@@ -1,5 +1,13 @@
-"""Agent module public API."""
+"""Official AWR native core with CarbonData historical storage."""
 
-from .ai_carbon import AI_carbon, Artifact, ContextError, InvalidArchive, OptimizationContext
+__all__ = ["AWRRuntime", "AWRMetadata", "AWRError", "CarbonDataStore"]
 
-__all__ = ["AI_carbon", "Artifact", "ContextError", "InvalidArchive", "OptimizationContext"]
+
+def __getattr__(name):
+    if name in {"AWRRuntime", "AWRError"}:
+        from . import runtime
+        return getattr(runtime, name)
+    if name in {"AWRMetadata", "CarbonDataStore"}:
+        from . import ai_carbon
+        return getattr(ai_carbon, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

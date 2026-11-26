@@ -1,0 +1,764 @@
+{
+  "storage": "apache-carbondata",
+  "passed": true,
+  "history": {
+    "agent1": [
+      {
+        "id": "e1ca0f25b99f4b4b9110b9e75127711c",
+        "context": {
+          "sequence": 1,
+          "query": "人工智能",
+          "requirement": "开发可溯源的公开产学研合作信息关键词查询工具",
+          "scope": "清华大学及深圳国际研究生院官方联合共建机构目录",
+          "tasks": [
+            "采集官方公开目录",
+            "交付可复用关键词查询模块",
+            "执行边界与来源验收"
+          ],
+          "acceptance": [
+            "多关键词 AND 匹配",
+            "标题去重",
+            "保留原文及来源和采集时间",
+            "空关键词报错",
+            "无命中返回空列表",
+            "结果数量限制"
+          ]
+        },
+        "remark": "需求分析与规划"
+      }
+    ],
+    "agent2": [
+      {
+        "id": "ba9ae4b070924367a65d2c815bbe870a",
+        "context": {
+          "sequence": 2,
+          "parent_ids": [
+            "e1ca0f25b99f4b4b9110b9e75127711c"
+          ],
+          "artifacts": [
+            "research_query.py",
+            "catalog.json",
+            "results.json"
+          ],
+          "source": "\"\"\"查询官方公开产学研合作条目；所有关键词均需命中。\"\"\"\ndef search(records, query, limit=10):\n    if not isinstance(query, str) or not query.strip():\n        raise ValueError('请输入非空关键词')\n    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:\n        raise ValueError('limit 必须是正整数')\n    tokens = query.casefold().split()\n    found, seen = [], set()\n    for record in records:\n        key = record['title'].strip()\n        if key in seen or not all(t in key.casefold() for t in tokens):\n            continue\n        seen.add(key)\n        found.append(dict(record))\n        if len(found) == limit:\n            break\n    return found\n",
+          "catalog": [
+            {
+              "title": "清华大学（建筑学院）－太古地产有限公司建筑节能与可持续发展联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888724+00:00"
+            },
+            {
+              "title": "清华大学－建筑设计研究院有限公司建筑协同创智联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888752+00:00"
+            },
+            {
+              "title": "清华大学（建筑学院）－中建玖合发展集团有限公司超特大城市社区空间与建筑技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888758+00:00"
+            },
+            {
+              "title": "清华大学－梅赛德斯奔驰（中国）投资有限公司可持续交通联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888763+00:00"
+            },
+            {
+              "title": "清华大学（环境学院）－大陆马牌轮胎（中国）有限公司绿色制造与低碳循环联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888767+00:00"
+            },
+            {
+              "title": "清华大学（环境学院）－深圳市乾江环境科技有限公司工业废水深度处理与资源化联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888770+00:00"
+            },
+            {
+              "title": "清华大学（环境学院）－成都环境投资集团有限公司水务先进技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888773+00:00"
+            },
+            {
+              "title": "清华大学（环境学院）－绍兴兴欣新材料股份有限公司哌嗪类吸收剂联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888777+00:00"
+            },
+            {
+              "title": "清华大学（机械系）－深圳市创鑫激光股份有限公司激光先进制造联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888780+00:00"
+            },
+            {
+              "title": "清华大学（机械系）－北京天玛智控科技股份有限公司智能开采控制技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888783+00:00"
+            },
+            {
+              "title": "清华大学－上海电气集团股份有限公司先进制造与装备技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888786+00:00"
+            },
+            {
+              "title": "清华大学（机械系）－中国航发长江动力有限公司高端装备特种密封联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888790+00:00"
+            },
+            {
+              "title": "清华大学－三菱重工业联合研究开发中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888793+00:00"
+            },
+            {
+              "title": "清华大学－中国大唐集团有限公司绿色与智慧能源技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888796+00:00"
+            },
+            {
+              "title": "清华大学－中国东方电气集团有限公司未来能源与装备联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888799+00:00"
+            },
+            {
+              "title": "清华大学－中国华电集团有限公司绿色低碳能源技术创新联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888802+00:00"
+            },
+            {
+              "title": "清华大学（车辆学院）－壳牌清洁交通能源联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888806+00:00"
+            },
+            {
+              "title": "清华大学－丰田汽车公司自动驾驶汽车人工智能技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888809+00:00"
+            },
+            {
+              "title": "清华大学－滴滴未来出行联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888812+00:00"
+            },
+            {
+              "title": "清华大学－一汽解放汽车有限公司智能碳中和车辆科技联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888815+00:00"
+            },
+            {
+              "title": "清华大学（车辆学院）－广西玉柴机器股份有限公司智慧绿色氢能与动力联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888818+00:00"
+            },
+            {
+              "title": "清华大学（车辆学院）－日产技术开发（上海）有限公司智能出行联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888821+00:00"
+            },
+            {
+              "title": "清华大学－上汽通用五菱汽车股份有限公司汽车人工智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888824+00:00"
+            },
+            {
+              "title": "清华大学（车辆学院）－奇瑞汽车股份有限公司 人工智能与未来交通联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888827+00:00"
+            },
+            {
+              "title": "清华大学－中国远洋海运集团有限公司绿色数智供应链联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888831+00:00"
+            },
+            {
+              "title": "清华大学－中国长江三峡集团有限公司能源电力新技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888834+00:00"
+            },
+            {
+              "title": "清华大学－中国南方电网有限责任公司数字电网联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888837+00:00"
+            },
+            {
+              "title": "清华大学（电机系）－南方电网电力科技股份有限公司分布式新能源电力电子联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888845+00:00"
+            },
+            {
+              "title": "清华大学（电机系）－中盐盐穴综合利用股份有限公司盐穴储能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888848+00:00"
+            },
+            {
+              "title": "清华大学（电机系）－安徽佑赛科技股份有限公司柔性压缩空气储能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888851+00:00"
+            },
+            {
+              "title": "清华大学（电机系）－平高集团有限公司电气技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888854+00:00"
+            },
+            {
+              "title": "清华大学（电机系）－电力规划总院有限公司新型电力系统规划设计联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888857+00:00"
+            },
+            {
+              "title": "清华大学（电机系）－雅砻江流域水电开发有限公司流域水风光一体化发电与组网技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888861+00:00"
+            },
+            {
+              "title": "清华大学－许继电气股份有限公司低碳智慧电气装备技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888864+00:00"
+            },
+            {
+              "title": "清华大学－科大讯飞股份有限公司医疗语言处理技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888867+00:00"
+            },
+            {
+              "title": "清华大学－珠海华发实业股份有限公司建筑光电子技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888870+00:00"
+            },
+            {
+              "title": "清华大学－埃夫特智能装备股份有限公司具身智能计算与感知联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888873+00:00"
+            },
+            {
+              "title": "清华大学－江苏中车数字科技有限公司工业数智化联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888877+00:00"
+            },
+            {
+              "title": "清华大学－博世机器学习联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888880+00:00"
+            },
+            {
+              "title": "清华大学（计算机系）－西门子（中国）有限公司工业智能与物联网联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888886+00:00"
+            },
+            {
+              "title": "清华大学－南威软件股份有限公司数字治理信息技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888890+00:00"
+            },
+            {
+              "title": "清华大学（计算机系）－蚂蚁科技集团股份有限公司专业智能大模型联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888893+00:00"
+            },
+            {
+              "title": "清华大学（计算机系）－中国石油化工集团有限公司人工智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888896+00:00"
+            },
+            {
+              "title": "清华大学－美团数字生活联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888899+00:00"
+            },
+            {
+              "title": "清华大学－苹果研发（北京）有限公司智能移动技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888903+00:00"
+            },
+            {
+              "title": "清华大学－喜临门家具股份有限公司智慧睡眠技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888906+00:00"
+            },
+            {
+              "title": "清华大学－江淮前沿技术协同创新中心特种机器人智能感知决策技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888909+00:00"
+            },
+            {
+              "title": "清华大学（集成电路学院）－中国电子科技集团公司第十三研究所集成电路功能材料联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888912+00:00"
+            },
+            {
+              "title": "清华大学（集成电路学院）－紫光同芯微电子有限公司汽车与安全芯片联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888915+00:00"
+            },
+            {
+              "title": "清华大学－北京品驰医疗设备有限公司神经调控技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888919+00:00"
+            },
+            {
+              "title": "清华大学（航院）－中路股份有限公司高空伞梯能集技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888922+00:00"
+            },
+            {
+              "title": "清华大学－广州亿航智能技术有限公司低空航空技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888925+00:00"
+            },
+            {
+              "title": "清华大学（航院）－江苏斯迪克新材料科技股份有限公司柔性三维电子皮肤技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888928+00:00"
+            },
+            {
+              "title": "清华大学－浙江海亮股份有限公司先进液冷技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888932+00:00"
+            },
+            {
+              "title": "清华大学（航院）－中海润科技集团有限公司智能传感技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888935+00:00"
+            },
+            {
+              "title": "清华大学－同方威视技术股份有限公司特异物质粒子应用联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888938+00:00"
+            },
+            {
+              "title": "清华大学－多氟多新材料股份有限公司氟基新材料联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888941+00:00"
+            },
+            {
+              "title": "清华大学－中国石油化工集团有限公司绿色化工联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888944+00:00"
+            },
+            {
+              "title": "清华大学－浙江开创电气股份有限公司多模态具身智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888948+00:00"
+            },
+            {
+              "title": "清华大学－香港中文大学中国经济联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888951+00:00"
+            },
+            {
+              "title": "清华大学－莱斯大学人力资本与可持续创新联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888954+00:00"
+            },
+            {
+              "title": "清华大学（经管学院）－日产（中国）投资有限公司汽车产业可持续发展联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888957+00:00"
+            },
+            {
+              "title": "清华大学－芝加哥大学经济与金融联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888960+00:00"
+            },
+            {
+              "title": "清华大学－中国电子信息产业集团有限公司数据治理工程联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888963+00:00"
+            },
+            {
+              "title": "清华大学－京津冀润泽（廊坊）数字信息有限公司智能社会联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888966+00:00"
+            },
+            {
+              "title": "清华大学－阿姆斯特丹大学逻辑学联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888970+00:00"
+            },
+            {
+              "title": "清华大学－同方知网数字出版技术股份有限公司数字人文联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888973+00:00"
+            },
+            {
+              "title": "清华大学－宝马（中国）汽车贸易有限公司可持续发展与出行创新联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888977+00:00"
+            },
+            {
+              "title": "清华大学－安踏（中国）有限公司运动时尚联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888980+00:00"
+            },
+            {
+              "title": "清华大学－北京清尚建筑装饰工程有限公司智慧场景创新设计联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888983+00:00"
+            },
+            {
+              "title": "清华大学－江阴海澜科技有限公司中国传统服饰与色彩联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888986+00:00"
+            },
+            {
+              "title": "清华大学－中建三局集团有限公司土木工程新技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888990+00:00"
+            },
+            {
+              "title": "清华大学－中国医药集团有限公司医药创新联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888996+00:00"
+            },
+            {
+              "title": "清华大学－中国核能电力股份有限公司数字核电技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888999+00:00"
+            },
+            {
+              "title": "清华大学（软件学院）－浪潮云洲工业互联网有限公司新型工业化与可信网络联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889003+00:00"
+            },
+            {
+              "title": "清华大学（软件学院）－云基智慧工程股份有限公司三维几何内核联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889006+00:00"
+            },
+            {
+              "title": "清华大学（软件学院）－中电万维信息技术有限责任公司城市智能视觉与数据要素创新应用联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889009+00:00"
+            },
+            {
+              "title": "清华大学（软件学院）－中航国际金网（北京）科技有限公司可信嵌入式软件联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889013+00:00"
+            },
+            {
+              "title": "清华大学（软件学院）－四川和邦生物科技股份有限公司工业人工智能与智慧互联联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889017+00:00"
+            },
+            {
+              "title": "清华大学（软件学院）－九疆电力建设（陕西）有限公司电力系统智能化创新技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889023+00:00"
+            },
+            {
+              "title": "清华大学（网络研究院）－奇安信科技集团股份有限公司网络安全联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889026+00:00"
+            },
+            {
+              "title": "清华大学（网络研究院）－科学城（广州）信息科技集团有限公司系统安全联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889030+00:00"
+            },
+            {
+              "title": "清华大学－中国电信集团有限公司下一代互联网技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889033+00:00"
+            },
+            {
+              "title": "清华大学－清航空天（北京）科技有限公司旋转爆震技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889036+00:00"
+            },
+            {
+              "title": "清华大学（航发院）－贵州航飞精密制造有限公司小型高效能航空发动机联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889042+00:00"
+            },
+            {
+              "title": "清华大学（智能产业研究院）－亚信科技（中国）有限公司6G智能计算联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889045+00:00"
+            },
+            {
+              "title": "清华大学（智能产业院）－北京字跳网络技术有限公司前沿可扩展智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889048+00:00"
+            },
+            {
+              "title": "清华大学－厦门市戴尔乐新能源汽车有限公司具身与协同机器人联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889052+00:00"
+            },
+            {
+              "title": "清华大学（智能产业研究院）－重庆长安科技有限责任公司交通场景通用人工智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889055+00:00"
+            },
+            {
+              "title": "清华大学（智能产业研究院）－阿斯利康全球研发（北京）有限公司人工智能药物研发联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889058+00:00"
+            },
+            {
+              "title": "清华大学－四川省能源投资集团有限责任公司智能装备联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889061+00:00"
+            },
+            {
+              "title": "清华大学（电力国重）－大连融科储能公司钒液流电池储能并网运行控制联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889064+00:00"
+            },
+            {
+              "title": "清华大学（电力国重）－北京海博思创科技股份有限公司电化学储能系统构网型关键技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889067+00:00"
+            },
+            {
+              "title": "清华大学（电力国重）－正泰集团股份有限公司柔性电力装备联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889071+00:00"
+            },
+            {
+              "title": "清华大学（电力国重）－新华水力发电有限公司新能源多能互补与经济运行联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889074+00:00"
+            },
+            {
+              "title": "清华大学（电力国重）－长园深瑞继保自动化有限公司源网荷储一体化联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889077+00:00"
+            },
+            {
+              "title": "清华大学－广东新型储能国家研究院有限公司新型储能联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889081+00:00"
+            },
+            {
+              "title": "清华大学（电力国重）－中车株洲电力机车研究所有限公司绿色交通与能源技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889084+00:00"
+            },
+            {
+              "title": "清华大学（电力国重）－新华都特种电气股份有限公司固态变压器联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889087+00:00"
+            },
+            {
+              "title": "清华大学－贵州胜威福全化工有限公司磷资源微化工技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889090+00:00"
+            },
+            {
+              "title": "清华大学（车辆国重）－杭州临空经济示范区综合交通联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889093+00:00"
+            },
+            {
+              "title": "清华大学－丰田氢能与燃料电池汽车联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889096+00:00"
+            },
+            {
+              "title": "清华大学（车辆国重）－东风商用车有限公司商用车智能驾驶联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889099+00:00"
+            },
+            {
+              "title": "清华大学－赛力斯汽车有限公司电池创新技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889102+00:00"
+            },
+            {
+              "title": "清华大学（车辆国重) －安徽三联投资集团有限公司智能网联汽车安全联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889108+00:00"
+            },
+            {
+              "title": "清华大学（车辆国重）－小米汽车科技有限公司自动驾驶安全与智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889112+00:00"
+            },
+            {
+              "title": "清华大学（环境国重）－上海城投水务（集团）有限公司城市韧性水系统联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889115+00:00"
+            },
+            {
+              "title": "清华大学（基础医学院）－杭州中楠菲尔生物制药有限公司肿瘤联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889118+00:00"
+            },
+            {
+              "title": "清华大学（生医工程学院）－上海联影医疗科技股份有限公司磁共振影像联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889121+00:00"
+            },
+            {
+              "title": "清华大学（生医工程学院）－北京三博脑科医院有限公司脑机精准医学联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889125+00:00"
+            },
+            {
+              "title": "清华大学（生医工程学院）－厦门宝太生物科技股份有限公司个体精准诊断联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889129+00:00"
+            },
+            {
+              "title": "清华大学－丰田联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889132+00:00"
+            },
+            {
+              "title": "清华大学－远景可持续发展联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889135+00:00"
+            },
+            {
+              "title": "清华大学－福州数据技术联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889138+00:00"
+            },
+            {
+              "title": "清华大学－北京电子控股有限责任公司芯屏融合与系统集成技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889141+00:00"
+            },
+            {
+              "title": "清华大学－北京科蓝软件系统股份有限公司先进智能数据库联合研究院",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889144+00:00"
+            },
+            {
+              "title": "清华大学－咪咕新空文化科技（厦门）有限公司智能光场与交互技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889150+00:00"
+            },
+            {
+              "title": "清华大学（信息国家研究中心）－广州南方投资集团有限公司新能源数智化联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889154+00:00"
+            },
+            {
+              "title": "清华－力拓资源能源与可持续发展联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889157+00:00"
+            },
+            {
+              "title": "清华大学－中国长江三峡集团有限公司气候变化治理机制与绿色低碳转型战略联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889160+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院-创新新材料科技股份有限公司工业具身智能机器人联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430684+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院 - 智元创新（上海）科技股份有限公司具身智能认知与决策系统联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430701+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院（数信院）-常州耀翔工具有限公司空天装备智造联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430706+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院（数信院）- 北京优信优途信息科技有限公司车辆数据分析与人工智能决策联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430710+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院-美的集团股份有限公司智能制造联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430713+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院（生物医药与健康工程研究院）-宝鸡市工业发展集团有限公司肽基生命健康联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430717+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院（生物医药与健康工程研究院）-杭州福莱蒽特股份有限公司触觉AI赋能联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430720+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院-华润饮料(控股)有限公司微生物控制与应用技术联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430724+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院-四川沁溪新材料集团有限公司高性能纳米纤维及超材料联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430727+00:00"
+            }
+          ],
+          "results": [
+            {
+              "title": "清华大学－丰田汽车公司自动驾驶汽车人工智能技术联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888809+00:00"
+            },
+            {
+              "title": "清华大学－上汽通用五菱汽车股份有限公司汽车人工智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888824+00:00"
+            },
+            {
+              "title": "清华大学（车辆学院）－奇瑞汽车股份有限公司 人工智能与未来交通联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888827+00:00"
+            },
+            {
+              "title": "清华大学（计算机系）－中国石油化工集团有限公司人工智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.888896+00:00"
+            },
+            {
+              "title": "清华大学（软件学院）－四川和邦生物科技股份有限公司工业人工智能与智慧互联联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889017+00:00"
+            },
+            {
+              "title": "清华大学（智能产业研究院）－重庆长安科技有限责任公司交通场景通用人工智能联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889055+00:00"
+            },
+            {
+              "title": "清华大学（智能产业研究院）－阿斯利康全球研发（北京）有限公司人工智能药物研发联合研究中心",
+              "source": "https://www.tsinghua.edu.cn/kxyj/kyjg/lhgjjg.htm",
+              "fetched_at": "2026-11-25T04:44:19.889058+00:00"
+            },
+            {
+              "title": "清华大学深圳国际研究生院（数信院）- 北京优信优途信息科技有限公司车辆数据分析与人工智能决策联合研究中心",
+              "source": "https://www.sigs.tsinghua.edu.cn/7831/list.htm",
+              "fetched_at": "2026-11-25T04:44:20.430710+00:00"
+            }
+          ],
+          "fetch_errors": []
+        },
+        "remark": "开发并执行产学研查询；来源失败显式记录"
+      }
+    ],
+    "agent3": [
+      {
+        "id": "854b036419694ccf90f97abdd573e6b5",
+        "context": {
+          "sequence": 3,
+          "parent_ids": [
+            "e1ca0f25b99f4b4b9110b9e75127711c",
+            "ba9ae4b070924367a65d2c815bbe870a"
+          ],
+          "checks": {
+            "去重": true,
+            "多关键词AND": true,
+            "无匹配": true,
+            "数量限制": true,
+            "空查询": true,
+            "查询结果可重现": true,
+            "官方来源溯源": true,
+            "实际查询有结果": true
+          },
+          "passed": true,
+          "scope": "验证查询行为与来源字段；不代表合作项目当前仍在运营"
+        },
+        "remark": "测试通过"
+      }
+    ]
+  }
+}

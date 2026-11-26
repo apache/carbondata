@@ -1,23 +1,16 @@
-"""The AI_carbon project archive and context reuse API."""
+"""AWR integration and CarbonData snapshots.
 
-from .core import AI_carbon, Artifact, ContextError, InvalidArchive, OptimizationContext
-from .web import serve
+The package name is retained for existing AWR integration imports.
+"""
 
-
-def create(filename, name=None):
-    return AI_carbon.create(filename, name)
+__all__ = ["AWRMetadata", "AWRError", "CarbonDataStore"]
 
 
-def open(filename):  # noqa: A001
-    return AI_carbon.open(filename)
-
-__all__ = [
-    "AI_carbon",
-    "Artifact",
-    "ContextError",
-    "InvalidArchive",
-    "OptimizationContext",
-    "serve",
-    "create",
-    "open",
-]
+def __getattr__(name):
+    if name in {"AWRMetadata", "AWRError"}:
+        from . import awr
+        return getattr(awr, name)
+    if name == "CarbonDataStore":
+        from .carbondata import CarbonDataStore
+        return CarbonDataStore
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
