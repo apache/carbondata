@@ -167,7 +167,13 @@ public class IndexMetadata implements Serializable {
     if (null == serializedIndexMeta) {
       return null;
     }
-    return (IndexMetadata) ObjectSerializationUtil.convertStringToObject(serializedIndexMeta);
+    // Metadata can originate in an Index Server RPC request. Filter the entire graph
+    // before any readObject callbacks run, including values nested inside the maps.
+    return ObjectSerializationUtil.convertStringToObject(serializedIndexMeta,
+        IndexMetadata.class, IndexMetadata.class.getName(),
+        "java.util.concurrent.ConcurrentHashMap", "java.util.concurrent.locks.ReentrantLock",
+        "java.util.concurrent.locks.AbstractQueuedSynchronizer",
+        "java.util.concurrent.locks.AbstractOwnableSynchronizer");
   }
 
   public String getIndexColumns(String provider, String indexName) {
