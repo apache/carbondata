@@ -16,19 +16,13 @@
 
 """A set of PyTorch specific helper functions"""
 
-import re
-
-import collections
+import collections.abc
 import decimal
 
 import numpy as np
-from six import PY2
 from torch.utils.data.dataloader import default_collate
 
-if PY2:
-  _string_classes = basestring  # noqa: F821
-else:
-  _string_classes = (str, bytes)
+_string_classes = (str, bytes)
 
 
 def _sanitize_pytorch_types(row_as_dict):
@@ -55,7 +49,8 @@ def _sanitize_pytorch_types(row_as_dict):
         row_as_dict[name] = value.astype(np.int64)
       elif value.dtype == np.bool_:
         row_as_dict[name] = value.astype(np.uint8)
-      elif re.search('[SaUO]', value.dtype.str):
+      elif value.dtype.kind in 'SUOT':
+        # 'S' bytes, 'U' unicode, 'O' object and 'T' numpy 2 variable-width string arrays are not supported
         raise TypeError('Pytorch does not support arrays of string classes. Found in field {}'.format(name))
     elif isinstance(value, np.bool_):
       row_as_dict[name] = np.uint8(value)
@@ -77,11 +72,11 @@ def decimal_friendly_collate(batch):
 
   if isinstance(batch[0], decimal.Decimal):
     return batch
-  elif isinstance(batch[0], collections.Mapping):
+  elif isinstance(batch[0], collections.abc.Mapping):
     return {key: decimal_friendly_collate([d[key] for d in batch]) for key in batch[0]}
   elif isinstance(batch[0], _string_classes):
     return batch
-  elif isinstance(batch[0], collections.Sequence):
+  elif isinstance(batch[0], collections.abc.Sequence):
     transposed = zip(*batch)
     return [decimal_friendly_collate(samples) for samples in transposed]
   else:

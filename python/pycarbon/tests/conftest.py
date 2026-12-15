@@ -17,14 +17,11 @@
 import logging
 import os
 import pickle
+import sys
 from base64 import b64encode, b64decode
 from collections import namedtuple
 
 import pytest
-import six
-
-from pycarbon.tests.core.test_carbon_common import create_test_dataset, create_test_scalar_dataset, \
-  create_many_columns_non_unischema_dataset
 
 from pycarbon.tests import DEFAULT_CARBONSDK_PATH
 
@@ -78,7 +75,7 @@ def maybe_cached_dataset(config, name, generating_func):
   :return:
   """
   if config.getoption(_CACHE_FAKE_DATASET_OPTION):
-    cache_key = '{}_{}'.format(name, 'PY2' if six.PY2 else 'PY3')
+    cache_key = '{}_{}'.format(name, 'PY{}'.format(sys.version_info[0]))
     serialized = config.cache.get(cache_key, None)
     dataset = pickle.loads(b64decode(serialized)) if serialized else None
     if not dataset or not os.path.exists(dataset.path):
@@ -96,6 +93,7 @@ def maybe_cached_dataset(config, name, generating_func):
 @pytest.fixture(scope="session")
 def carbon_synthetic_dataset(request, tmpdir_factory):
   def _synthetic_dataset_no_cache():
+    from pycarbon.tests.core.test_carbon_common import create_test_dataset
     path = tmpdir_factory.mktemp("data").strpath
     url = 'file://' + path
     data = create_test_dataset(url, range(_ROWS_COUNT))
@@ -108,6 +106,7 @@ def carbon_synthetic_dataset(request, tmpdir_factory):
 @pytest.fixture(scope="session")
 def carbon_scalar_dataset(request, tmpdir_factory):
   def _pure_carbon_dataset_no_cache():
+    from pycarbon.tests.core.test_carbon_common import create_test_scalar_dataset
     path = tmpdir_factory.mktemp("data").strpath
     url = 'file://' + path
     data = create_test_scalar_dataset(url, 100)
@@ -122,6 +121,7 @@ def carbon_many_columns_non_unischema_dataset(request, tmpdir_factory):
   """This dataset has 1000 columns. All of the same int32 type."""
 
   def _dataset_no_cache():
+    from pycarbon.tests.core.test_carbon_common import create_many_columns_non_unischema_dataset
     path = tmpdir_factory.mktemp("data").strpath
     url = 'file://' + path
     data = create_many_columns_non_unischema_dataset(url, 10)

@@ -14,11 +14,23 @@
 # limitations under the License.
 
 
-from obs import ObsClient
-
 from pycarbon.core.carbon_reader import make_carbon_reader, make_batch_carbon_reader
-from pycarbon.integration.pytorch import decimal_friendly_collate, DataLoader
-from pycarbon.integration.tensorflow import TensorFlow
+
+
+def _is_obs_client(obs_client):
+  """Checks if ``obs_client`` is an instance of ``obs.ObsClient``.
+
+  The obs sdk is an optional dependency, it is imported lazily so that PyCarbon
+  (e.g. with the PyTorch integration) works without it.
+
+  :param obs_client: obs client object
+  :return: True if obs_client is an ObsClient object
+  """
+  try:
+    from obs import ObsClient
+  except ImportError:
+    raise ImportError('obs_client requires the obs sdk (esdk-obs-python) to be installed')
+  return isinstance(obs_client, ObsClient)
 
 
 def make_reader(dataset_url=None,
@@ -74,7 +86,7 @@ def make_reader(dataset_url=None,
 
   if is_batch is True:
     if data_format == 'carbon':
-      if isinstance(obs_client, ObsClient):
+      if obs_client is not None and _is_obs_client(obs_client):
         if obs_client.is_secure is True:
           endpoint = "https://" + obs_client.server
         else:
@@ -118,7 +130,7 @@ def make_reader(dataset_url=None,
 
   elif is_batch is False:
     if data_format == 'carbon':
-      if isinstance(obs_client, ObsClient):
+      if obs_client is not None and _is_obs_client(obs_client):
         if obs_client.is_secure is True:
           endpoint = "https://" + obs_client.server
         else:
@@ -172,6 +184,7 @@ def make_dataset(reader):
   :param reader: An instance of :class:`Reader` object that would serve as a data source.
   :return: A ``tf.data.Dataset`` instance.
   """
+  from pycarbon.integration.tensorflow import TensorFlow
   tensorflow = TensorFlow()
   return tensorflow.make_dataset(reader)
 
@@ -199,11 +212,12 @@ def make_tensor(reader, shuffling_queue_capacity=0, min_after_dequeue=0):
       from the underlying dataset. If ngram reading is enabled, a dictionary of named tuples of tensors is returned.
       The dictionary is indexed by time.
   """
+  from pycarbon.integration.tensorflow import TensorFlow
   tensorflow = TensorFlow()
   return tensorflow.make_tensor(reader, shuffling_queue_capacity, min_after_dequeue)
 
 
-def make_data_loader(reader, batch_size=1, collate_fn=decimal_friendly_collate):
+def make_data_loader(reader, batch_size=1, collate_fn=None):
   """
   Initializes a data loader object, with a default collate.
 
@@ -212,5 +226,9 @@ def make_data_loader(reader, batch_size=1, collate_fn=decimal_friendly_collate):
   :param reader: PyCarbon Reader instance
   :param batch_size: the number of items to return per batch; factored into the len() of this reader
   :param collate_fn: an optional callable to merge a list of samples to form a mini-batch.
+      Defaults to :func:`pycarbon.integration.pytorch.decimal_friendly_collate`.
   """
+  from pycarbon.integration.pytorch import DataLoader, decimal_friendly_collate
+  if collate_fn is None:
+    collate_fn = decimal_friendly_collate
   return DataLoader(reader, batch_size=batch_size, collate_fn=collate_fn)
