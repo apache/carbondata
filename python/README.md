@@ -132,19 +132,32 @@ Finish
 
 ### PyTorch Dataset API
 
+The PyTorch integration is compatible with PyTorch 2.x on Python 3.8+ and NumPy 2.x (verified with Python 3.13,
+NumPy 2.5 and PyTorch 2.15). Install the `torch` extra first:
+
+```
+$ pip install .[torch] --user
+```
+
 ```python
-def make_data_loader(reader, batch_size=1):
+def make_data_loader(reader, batch_size=1, collate_fn=None):
   """
   Initializes a data loader object, with a default collate.
 
   Number of epochs is defined by the configuration of the reader argument.
 
   :param reader: PyCarbon Reader instance
-  :param batch_size: the number of items to return per batch; factored into the len() of this reader
+  :param batch_size: the number of items to return per batch
+  :param collate_fn: an optional callable to merge a list of samples to form a mini-batch.
+      Defaults to ``pycarbon.integration.pytorch.decimal_friendly_collate``.
   """
 ```
 
-####  Part or code:
+`make_data_loader` returns an iterator (which is also a context manager) that yields dictionaries of `torch.Tensor`s.
+The PyTorch `DataLoader` is available directly as `pycarbon.integration.pytorch.DataLoader` if you prefer not to use the
+`make_data_loader` convenience function.
+
+####  Part of code:
 ```python
 
   with make_data_loader(make_reader('{}/train'.format(args.dataset_url), is_batch=False, num_epochs=reader_epochs,
