@@ -22,6 +22,7 @@ import junit.framework.TestCase;
 import org.apache.carbondata.core.constants.CarbonCommonConstants;
 import org.apache.carbondata.core.util.ByteUtil.UnsafeComparer;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -265,6 +266,17 @@ public class ByteUtilTest extends TestCase {
         ByteUtil.toXorDouble(ByteUtil.toXorBytes(Double.MIN_VALUE / 2), 0, 8));
     assertEquals(Double.MIN_VALUE,
         ByteUtil.toXorDouble(ByteUtil.toXorBytes(Double.MIN_VALUE), 0, 8));
+  }
+
+  @Test
+  public void testConvertLongArrayToBytes() {
+    long[] values = new long[] { 0L, 1L, 5L, 1024L, 123456789L };
+    byte[] bytes = ByteUtil.convertLongArrayToBytes(values);
+    assertEquals(values.length * 4, bytes.length);
+    for (int i = 0; i < values.length; i++) {
+      assertEquals((int) values[i], ByteUtil.convertBytesToInt(bytes, i * 4));
+    }
+    Assert.assertArrayEquals(values, ByteUtil.convertBytesToLongArray(bytes));
   }
 
 }
