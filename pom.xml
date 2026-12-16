@@ -161,6 +161,10 @@
     <carbon.hive.based.metastore>false</carbon.hive.based.metastore>
     <jmockit.version>1.49</jmockit.version>
     <surefire.version>3.5.3</surefire.version>
+    <!-- Pin commons-codec: jets3t 0.9.4 (pulled in by Spark 2.3) declares the version range [1.8,2.0),
+         which forces Maven to query the http:// apache snapshots repository and fails on Maven 3.8+
+         (maven-default-http-blocker). -->
+    <commons-codec.version>1.16.0</commons-codec.version>
   </properties>
 
   <repositories>
@@ -374,6 +378,11 @@
           </exclusion>
         </exclusions>
         <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>commons-codec</groupId>
+        <artifactId>commons-codec</artifactId>
+        <version>${commons-codec.version}</version>
       </dependency>
       <dependency>
         <groupId>junit</groupId>
