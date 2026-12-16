@@ -149,8 +149,8 @@ public class PrimitivePageStatsCollector implements ColumnPageStatsCollector, Si
       maxDouble = Double.NEGATIVE_INFINITY;
       decimal = 0;
     } else if (dataType == DataTypes.FLOAT) {
-      minFloat = Float.MAX_VALUE;
-      maxFloat = Float.MIN_VALUE;
+      minFloat = Float.POSITIVE_INFINITY;
+      maxFloat = Float.NEGATIVE_INFINITY;
       decimal = 0;
     } else if (DataTypes.isDecimal(dataType)) {
       this.zeroDecimal = BigDecimal.ZERO;
