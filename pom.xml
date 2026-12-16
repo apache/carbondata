@@ -128,6 +128,7 @@
     <hadoop.version>2.7.2</hadoop.version>
     <httpclient.version>4.5.14</httpclient.version>
     <httpcore.version>4.4.16</httpcore.version>
+    <commons-codec.version>1.16.1</commons-codec.version>
     <scala.binary.version>2.12</scala.binary.version>
     <scala.version>2.12.10</scala.version>
     <hadoop.deps.scope>compile</hadoop.deps.scope>
@@ -265,6 +266,15 @@
         <artifactId>spark-core_${scala.binary.version}</artifactId>
         <version>${spark.version}</version>
         <scope>${spark.deps.scope}</scope>
+      </dependency>
+      <!-- Pin commons-codec because jets3t 0.9.4 (pulled in by spark-core_2.11 2.3.4)
+           declares a version range [1.8,2.0). Maven resolves the range from repository
+           metadata and may select a SNAPSHOT version whose repository is blocked, which
+           makes the spark-2.3 build fail during dependency resolution. -->
+      <dependency>
+        <groupId>commons-codec</groupId>
+        <artifactId>commons-codec</artifactId>
+        <version>${commons-codec.version}</version>
       </dependency>
       <dependency>
         <groupId>org.slf4j</groupId>
