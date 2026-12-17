@@ -14,7 +14,7 @@
 # limitations under the License.
 
 
-import collections
+import collections.abc
 import logging
 import warnings
 
@@ -416,7 +416,7 @@ class CarbonDataReader(object):
     # 2. Filter blocklets
     # 4. Create a blocklet ventilator object
     # 5. Start workers pool
-    if not (isinstance(schema_fields, collections.Iterable) or isinstance(schema_fields, NGram)
+    if not (isinstance(schema_fields, collections.abc.Iterable) or isinstance(schema_fields, NGram)
             or schema_fields is None):
       raise ValueError("""Fields must be either None, an iterable collection of Unischema fields or an NGram
             object.""")
@@ -446,7 +446,7 @@ class CarbonDataReader(object):
 
     # Make a schema view (a view is a Unischema containing only a subset of fields
     # Will raise an exception if invalid schema fields are in schema_fields
-    fields = schema_fields if isinstance(schema_fields, collections.Iterable) else None
+    fields = schema_fields if isinstance(schema_fields, collections.abc.Iterable) else None
     storage_schema = stored_schema.create_schema_view(fields) if fields else stored_schema
     if transform_spec:
       self.schema = transform_schema(storage_schema, transform_spec)

@@ -38,17 +38,14 @@ REQUIRED_PACKAGES = [
     'numpy>=1.13.3',
     'pandas>=0.19.0',
     'psutil>=4.0.0',
-    'pyspark==2.3.2',
+    'pyspark>=2.3.2',
     'pyzmq>=14.0.0',
     'pyarrow==14.0.1',
     'six>=1.5.0',
-    'torchvision>=0.2.1',
-    'tensorflow>=1.4.0',
     'jnius>=1.1.0',
     'pyjnius>=1.2.0',
     'huaweicloud-sdk-python-modelarts-dataset>=0.1.1',
     'future==0.17.1',
-    'futures>=2.0; python_version == "2.7"',
 ]
 
 EXTRA_REQUIRE = {
@@ -77,7 +74,7 @@ EXTRA_REQUIRE = {
         'pytest-xdist',
         's3fs>=0.0.1',
     ],
-    'torch': ['torchvision>=0.2.1'],
+    'torch': ['torch>=1.5.0', 'torchvision>=0.2.1'],
 }
 
 packages = setuptools.find_packages()
@@ -92,6 +89,7 @@ setup(
     long_description=long_description,
     long_description_content_type="text/markdown", 
     license='Apache License, Version 2.0',
+    python_requires='>=3.8',
     extras_require=EXTRA_REQUIRE,
     entry_points={
     },
@@ -103,9 +101,10 @@ setup(
         'Intended Audience :: Developers',
         'Intended Audience :: Science/Research',
         'License :: OSI Approved :: Apache Software License',
-        'Programming Language :: Python :: 2.7',
-        'Programming Language :: Python :: 3.4',
-        'Programming Language :: Python :: 3.5',
-        'Programming Language :: Python :: 3.6',
+        'Programming Language :: Python :: 3.8',
+        'Programming Language :: Python :: 3.9',
+        'Programming Language :: Python :: 3.10',
+        'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
     ],
 )

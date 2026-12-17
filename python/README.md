@@ -10,6 +10,12 @@ $ cd python
 
 $ pip install . --user
 
+TensorFlow and PyTorch integrations are optional, install the corresponding extra to enable them:
+
+$ pip install .[torch] --user
+
+$ pip install .[tf] --user
+
 
 ## how to use
 
