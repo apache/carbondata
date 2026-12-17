@@ -33,7 +33,7 @@ The above clean files command will clean Marked For Delete and Compacted segment
 ### TRASH FOLDER
 
   Carbondata supports a Trash Folder which is used as a redundant folder where all stale(segments whose entry is not in tablestatus file) carbondata segments are moved to during clean files operation.
-  This trash folder is mantained inside the table path and is a hidden folder(.Trash). The segments that are moved to the trash folder are mantained under a timestamp 
+  This trash folder is maintained inside the table path and is a hidden folder(.Trash). The segments that are moved to the trash folder are maintained under a timestamp 
   subfolder(each clean files operation is represented by a timestamp). This helps the user to list down segments in the trash folder by timestamp.  By default all the timestamp sub-directory have an expiration
   time of 7 days(since the timestamp it was created) and it can be configured by the user using the following carbon property. The supported values are between 0 and 365(both included.)
    ```
