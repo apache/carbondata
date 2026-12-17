@@ -21,7 +21,7 @@ from __future__ import print_function
 import argparse
 import jnius_config
 
-from petastorm.pytorch import DataLoader
+from pycarbon.integration.pytorch import DataLoader
 
 from pycarbon.reader import make_reader
 from pycarbon.reader import make_data_loader

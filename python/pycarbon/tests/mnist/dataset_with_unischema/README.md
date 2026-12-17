@@ -6,7 +6,7 @@ using make_carbon_reader to read data
 ```bash
 cd python/
 PYTHONPATH=/yourpath/carbondata/python/
-pip install . --user
+pip install .[torch] --user
 ```
 
 ## Generating a Pycarbon Dataset from MNIST Data
@@ -25,6 +25,13 @@ stored by default in `/tmp/mnist`, and show accuracy against the test set:
 
 ```bash
 python pytorch_example_carbon.py
+```
+
+`pytorch_example_carbon_unified_api.py` is the same example written against the unified `pycarbon.reader` API
+(`make_reader` + `make_data_loader`):
+
+```bash
+python pytorch_example_carbon_unified_api.py
 ```
 
 ```

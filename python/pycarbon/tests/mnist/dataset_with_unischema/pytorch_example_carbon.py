@@ -20,68 +20,16 @@ import argparse
 import jnius_config
 
 import torch
-import torch.nn.functional as F
 import torch.optim as optim
-from torchvision import transforms
 
+from petastorm import TransformSpec
+
+from pycarbon.integration.pytorch import DataLoader
 from pycarbon.reader import make_reader
 from pycarbon.tests.mnist.dataset_with_unischema import DEFAULT_MNIST_DATA_PATH
+from pycarbon.tests.mnist.dataset_with_unischema.pytorch_example_carbon_unified_api import (
+  Net, _transform_row, evaluation, train)
 from pycarbon.tests import DEFAULT_CARBONSDK_PATH
-
-from petastorm.pytorch import DataLoader
-from petastorm import TransformSpec
-from examples.mnist.pytorch_example import Net
-
-def train(model, device, train_loader, log_interval, optimizer, epoch):
-  model.train()
-  for batch_idx, row in enumerate(train_loader):
-    data, target = row['image'].to(device), row['digit'].to(device)
-    optimizer.zero_grad()
-    output = model(data)
-    loss = F.nll_loss(output, target)
-    loss.backward()
-    optimizer.step()
-    if batch_idx % log_interval == 0:
-      print('Train Epoch: {} [{}]\tLoss: {:.6f}'.format(
-        epoch, batch_idx * len(data), loss.item()))
-
-
-def evaluation(model, device, test_loader):
-  model.eval()
-  test_loss = 0
-  correct = 0
-  count = 0
-  with torch.no_grad():
-    for row in test_loader:
-      data, target = row['image'].to(device), row['digit'].to(device)
-      output = model(data)
-      test_loss += F.nll_loss(output, target, reduction='sum').item()  # sum up batch loss
-      pred = output.max(1, keepdim=True)[1]  # get the index of the max log-probability
-      correct += pred.eq(target.view_as(pred)).sum().item()
-      count += data.shape[0]
-
-  test_loss /= count
-  print('\nTest set: Average loss: {:.4f}, Accuracy: {}/{} ({:.0f}%)\n'.format(
-    test_loss, correct, count, 100. * correct / count))
-
-
-def _transform_row(mnist_row):
-  # For this example, the images are stored as simpler ndarray (28,28), but the
-  # training network expects 3-dim images, hence the additional lambda transform.
-  transform = transforms.Compose([
-    transforms.Lambda(lambda nd: nd.reshape(28, 28, 1)),
-    transforms.ToTensor(),
-    transforms.Normalize((0.1307,), (0.3081,))
-  ])
-  # In addition, the petastorm pytorch DataLoader does not distinguish the notion of
-  # data or target transform, but that actually gives the user more flexibility
-  # to make the desired partial transform, as shown here.
-  result_row = {
-    'image': transform(mnist_row['image']),
-    'digit': mnist_row['digit']
-  }
-
-  return result_row
 
 
 def main():
@@ -140,13 +88,13 @@ def main():
 
   # Instantiate each pycarbon Reader with a single thread, shuffle enabled, and appropriate epoch setting
   for epoch in range(1, loop_epochs + 1):
-    with DataLoader(make_reader('{}/train'.format(args.dataset_url), num_epochs=reader_epochs,
-                                       transform_spec=transform, is_batch=False),
+    with DataLoader(make_reader('{}/train'.format(args.dataset_url), is_batch=False, num_epochs=reader_epochs,
+                                transform_spec=transform),
                     batch_size=args.batch_size) as train_loader:
       train(model, device, train_loader, args.log_interval, optimizer, epoch)
 
-    with DataLoader(make_reader('{}/test'.format(args.dataset_url), num_epochs=reader_epochs,
-                                       transform_spec=transform, is_batch=False),
+    with DataLoader(make_reader('{}/test'.format(args.dataset_url), is_batch=False, num_epochs=reader_epochs,
+                                transform_spec=transform),
                     batch_size=args.test_batch_size) as test_loader:
       evaluation(model, device, test_loader)
 
