@@ -18,11 +18,18 @@
 
 import collections.abc
 import decimal
+import logging
 
 import numpy as np
 from torch.utils.data.dataloader import default_collate
 
 _string_classes = (str, bytes)
+
+logger = logging.getLogger(__name__)
+
+_PARALLEL_ITER_ERROR = ('You must finish a full pass of the PyCarbon DataLoader before making another pass from the '
+                        'beginning. If you need to terminate early and restart from the beginning, please re-create '
+                        'the reader and the data loader.')
 
 
 def _sanitize_pytorch_types(row_as_dict):
@@ -83,6 +90,75 @@ def decimal_friendly_collate(batch):
     return default_collate(batch)
 
 
+class _NoopShufflingBuffer(object):
+  """A no-op shuffling buffer: items are retrieved in the same order they were added."""
+
+  def __init__(self):
+    self._items = []
+
+  def add_many(self, items):
+    self._items.extend(items)
+
+  def retrieve(self):
+    return self._items.pop(0)
+
+  def can_retrieve(self):
+    return len(self._items) > 0
+
+  def finish(self):
+    pass
+
+
+class _RandomShufflingBuffer(object):
+  """A random shuffling buffer: items are added to the buffer and retrieved in a random order.
+
+  Items may be retrieved once ``min_after_retrieve`` items were added to the buffer. Once ``finish`` is called,
+  items can be retrieved until the buffer is empty.
+  """
+
+  def __init__(self, shuffling_buffer_capacity, min_after_retrieve, extra_capacity=1000):
+    self._extra_capacity = extra_capacity
+    self._items = [None] * (shuffling_buffer_capacity + self._extra_capacity)
+    self._shuffling_queue_capacity = shuffling_buffer_capacity
+    self._min_after_retrieve = min_after_retrieve
+    self._size = 0
+    self._done_adding = False
+
+  def add_many(self, items):
+    if self._done_adding:
+      raise RuntimeError('Can not call add_many after finish() was called.')
+    if not self.can_add():
+      raise RuntimeError('Can not add items. Check the return value of can_add() to check if more items can be added.')
+    expected_size = self._size + len(items)
+    maximal_capacity = self._shuffling_queue_capacity + self._extra_capacity
+    if expected_size > maximal_capacity:
+      raise RuntimeError('Attempt to add more elements than the capacity allows. '
+                         'Current size: {}, new size {}, maximum allowed: {}'.format(
+                           self._size, expected_size, maximal_capacity))
+    self._items[self._size:self._size + len(items)] = items
+    self._size = expected_size
+
+  def retrieve(self):
+    if not self._done_adding and not self.can_retrieve():
+      raise RuntimeError('Can not retrieve items. Check the return value of can_retrieve() to check if any items '
+                         'are available.')
+    random_index = np.random.randint(0, self._size)
+    return_value = self._items[random_index]
+    self._items[random_index] = self._items[self._size - 1]
+    self._items[self._size - 1] = None
+    self._size -= 1
+    return return_value
+
+  def can_add(self):
+    return self._size < self._shuffling_queue_capacity and not self._done_adding
+
+  def can_retrieve(self):
+    return self._size >= self._min_after_retrieve or (self._done_adding and self._size > 0)
+
+  def finish(self):
+    self._done_adding = True
+
+
 class DataLoader(object):
   """
   A data loader adaptor for ``torch.utils.data.DataLoader``.
@@ -90,39 +166,120 @@ class DataLoader(object):
   This class iterates and returns items from the Reader in batches.
 
   This loader can be used as an iterator and will terminate when the reader used in the construction of the class
-  runs out of samples.
+  runs out of samples. Once the last batch was returned, the loader can be iterated again: the underlying reader is
+  reset before the new pass.
+
+  Readers created with ``make_reader(..., is_batch=True)`` or ``make_batch_carbon_reader`` return a batch of rows on
+  every iteration. The loader splits these batches into rows and re-batches them to ``batch_size``, so that every
+  yielded batch contains ``batch_size`` samples (except for the last one, unless ``drop_last`` is set).
   """
 
-  def __init__(self, reader, batch_size=1, collate_fn=decimal_friendly_collate):
+  def __init__(self, reader, batch_size=1, collate_fn=decimal_friendly_collate, drop_last=False,
+               shuffling_queue_capacity=0):
     """
     Initializes a data loader object, with a default collate.
 
     Number of epochs is defined by the configuration of the reader argument.
 
+    An optional shuffling queue is created if ``shuffling_queue_capacity`` is greater than 0. No samples will be
+    returned to a user by the ``DataLoader`` until the queue is full. After that, batches of ``batch_size``
+    will be created by uniformly sampling the shuffling queue. Once no more samples are available from the data
+    reader, the shuffling queue is allowed to be consumed till no further samples are available.
+
     :param reader: Reader instance
-    :param batch_size: the number of items to return per batch; factored into the len() of this reader
+    :param batch_size: the number of items to return per batch
     :param collate_fn: an optional callable to merge a list of samples to form a mini-batch.
+    :param drop_last: if True, drop the last incomplete batch. Defaults to False.
+    :param shuffling_queue_capacity: capacity of the row-level shuffling buffer. If set to 0 (default), no row-level
+      shuffling is done (only blocklets are shuffled by the reader, see the ``shuffle`` argument of ``make_reader``).
     """
+    if batch_size < 1:
+      raise ValueError('batch_size should be a positive integer, got {}'.format(batch_size))
+    if shuffling_queue_capacity < 0:
+      raise ValueError('shuffling_queue_capacity should be non-negative, got {}'.format(shuffling_queue_capacity))
+
     self.reader = reader
     self.batch_size = batch_size
     self.collate_fn = collate_fn
+    self.drop_last = drop_last
+    self.shuffling_queue_capacity = shuffling_queue_capacity
+    self._in_iter = None
+    self._error = None
 
   def __iter__(self):
     """
     The Data Loader iterator stops the for-loop when reader runs out of samples.
     """
+    if self._error is not None:
+      raise RuntimeError('Cannot start a new iteration because the last iteration failed with error {}.'
+                         .format(repr(self._error)))
+    if self._in_iter:
+      raise RuntimeError(_PARALLEL_ITER_ERROR)
+    if self._in_iter is not None:
+      self.reader.reset()
+      logger.warning('Start a new pass of PyCarbon DataLoader, reset underlying PyCarbon reader to position 0.')
+    self._in_iter = True
+    try:
+      for batch in self._iter_impl():
+        yield batch
+    except Exception as e:
+      self._error = e
+      raise
+    finally:
+      self._in_iter = False
+
+  def _iter_impl(self):
+    """
+    The Data Loader iterator stops the for-loop when reader runs out of samples.
+    """
+    if self.shuffling_queue_capacity > 0:
+      # We can not know what is the reasonable number to use for the extra capacity, so we set a huge number
+      # and give up on the unbound growth protection mechanism.
+      shuffling_buffer = _RandomShufflingBuffer(self.shuffling_queue_capacity,
+                                                min_after_retrieve=max(1, self.shuffling_queue_capacity - 1),
+                                                extra_capacity=100000000)
+    else:
+      shuffling_buffer = _NoopShufflingBuffer()
+
     batch = []
     for row in self.reader:
       # Default collate does not work nicely on namedtuples and treat them as lists
       # Using dict will result in the yielded structures being dicts as well
       row_as_dict = row._asdict()
+      for name, value in list(row_as_dict.items()):
+        # Batched readers may return pandas objects, normalize them to numpy arrays
+        if not isinstance(value, np.ndarray) and hasattr(value, 'to_numpy'):
+          row_as_dict[name] = value.to_numpy()
+      # Promote some types that are incompatible with pytorch to be pytorch friendly.
       _sanitize_pytorch_types(row_as_dict)
-      batch.append(row_as_dict)
+
+      if getattr(self.reader, 'batched_output', False):
+        # The reader returned a batch of rows, transpose it into individual rows
+        keys = list(row_as_dict.keys())
+        rows = [dict(zip(keys, values)) for values in zip(*(row_as_dict[key] for key in keys))]
+      else:
+        rows = [row_as_dict]
+
+      shuffling_buffer.add_many(rows)
+      for ready_batch in self._yield_batches(shuffling_buffer, batch):
+        yield ready_batch
+
+    # Once the reader can not read new rows, we might still have a bunch of rows waiting in the shuffling buffer.
+    # Telling the shuffling buffer that we are finished allows to deplete it completely.
+    shuffling_buffer.finish()
+    for ready_batch in self._yield_batches(shuffling_buffer, batch):
+      yield ready_batch
+
+    # Yield the last and partial batch
+    if batch and not self.drop_last:
+      yield self.collate_fn(batch)
+
+  def _yield_batches(self, shuffling_buffer, batch):
+    while shuffling_buffer.can_retrieve():
+      batch.append(shuffling_buffer.retrieve())
       if len(batch) == self.batch_size:
         yield self.collate_fn(batch)
-        batch = []
-    if batch:
-      yield self.collate_fn(batch)
+        del batch[:]
 
   # Functions needed to treat data loader as a context manager
   def __enter__(self):

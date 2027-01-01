@@ -217,18 +217,22 @@ def make_tensor(reader, shuffling_queue_capacity=0, min_after_dequeue=0):
   return tensorflow.make_tensor(reader, shuffling_queue_capacity, min_after_dequeue)
 
 
-def make_data_loader(reader, batch_size=1, collate_fn=None):
+def make_data_loader(reader, batch_size=1, collate_fn=None, drop_last=False, shuffling_queue_capacity=0):
   """
   Initializes a data loader object, with a default collate.
 
   Number of epochs is defined by the configuration of the reader argument.
 
   :param reader: PyCarbon Reader instance
-  :param batch_size: the number of items to return per batch; factored into the len() of this reader
+  :param batch_size: the number of items to return per batch
   :param collate_fn: an optional callable to merge a list of samples to form a mini-batch.
       Defaults to :func:`pycarbon.integration.pytorch.decimal_friendly_collate`.
+  :param drop_last: if True, drop the last incomplete batch. Defaults to False.
+  :param shuffling_queue_capacity: capacity of the row-level shuffling buffer. If set to 0 (default), no row-level
+      shuffling is done (only blocklets are shuffled by the reader, see the ``shuffle`` argument of ``make_reader``).
   """
   from pycarbon.integration.pytorch import DataLoader, decimal_friendly_collate
   if collate_fn is None:
     collate_fn = decimal_friendly_collate
-  return DataLoader(reader, batch_size=batch_size, collate_fn=collate_fn)
+  return DataLoader(reader, batch_size=batch_size, collate_fn=collate_fn, drop_last=drop_last,
+                    shuffling_queue_capacity=shuffling_queue_capacity)
