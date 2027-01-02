@@ -546,7 +546,9 @@ public class RangeValueFilterExecutorImpl implements FilterExecutor {
     for (int j = start; j <= end; j++) {
       if (dataChunk.compareTo(j, CarbonCommonConstants.MEMBER_DEFAULT_VAL_ARRAY) == 0
           || dataChunk.compareTo(j, CarbonCommonConstants.EMPTY_BYTE_ARRAY) == 0) {
-        bitset.flip(j);
+        // j is the position in the explicitly sorted page, so map it back to the actual row id
+        // like it is done while setting the bits in the caller
+        bitset.flip(dataChunk.getInvertedIndex(j));
       }
     }
   }
