@@ -344,7 +344,7 @@ public class CarbonColumnVectorImpl implements CarbonColumnVector {
       return  byteArr;
     } else if (dataType == DataTypes.SHORT) {
       return shorts;
-    } else if (dataType == DataTypes.INT) {
+    } else if (dataType == DataTypes.INT || dataType == DataTypes.DATE) {
       return ints;
     } else if (dataType == DataTypes.LONG || dataType == DataTypes.TIMESTAMP) {
       return longs;

@@ -112,7 +112,7 @@ public class ColumnarVectorWrapperDirectWithDeleteDeltaAndInvertedIndex
             }
           }
         }
-      } else if (dataType == DataTypes.INT) {
+      } else if (dataType == DataTypes.INT || dataType == DataTypes.DATE) {
         int[] dataArray = (int[]) localVector.getDataArray();
         for (int i = 0; i < length; i++) {
           if (!deletedRows.get(i)) {
