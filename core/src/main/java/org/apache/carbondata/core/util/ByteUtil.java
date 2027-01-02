@@ -767,7 +767,10 @@ public final class ByteUtil {
   public static byte[] convertLongArrayToBytes(long[] date) {
     byte[] output = new byte[date.length * 4];
     for (int i = 0; i < date.length; i++) {
-      System.arraycopy(ByteUtil.toBytes(date[i]), 0, output, i * 4, 4);
+      // Each element is stored as a 4 byte big endian int, which is the exact inverse of
+      // convertBytesToLongArray. toBytes(long) is big endian as well, so copying its first
+      // 4 bytes would write the high 32 bits instead of the value.
+      ByteUtil.setInt(output, i * 4, (int) date[i]);
     }
     return output;
   }
